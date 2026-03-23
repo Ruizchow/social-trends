@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrendPulse — Real-time Social Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* === RESET & VARIABLES === */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-deep:#0a0a0f;
+  --bg-card:#13131a;
+  --bg-card-hover:#1a1a24;
+  --text-primary:#f0eff4;
+  --text-secondary:#8b8a97;
+  --text-dim:#555460;
+  --border-subtle:rgba(255,255,255,.06);
+  --x-primary:#1da1f2;
+  --x-glow:rgba(29,161,242,.25);
+  --x-gradient:linear-gradient(135deg,#1da1f2,#0d8ecf);
+  --li-primary:#0a66c2;
+  --li-glow:rgba(10,102,194,.25);
+  --li-gradient:linear-gradient(135deg,#0a66c2,#004182);
+  --ig-primary:#e1306c;
+  --ig-glow:rgba(225,48,108,.25);
+  --ig-gradient:linear-gradient(135deg,#f77737,#e1306c,#c13584,#833ab4);
+  --radius-lg:16px;
+  --radius-md:10px;
+  --radius-sm:6px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg-deep);
+  color:var(--text-primary);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* === HERO === */
+.hero{
+  position:relative;
+  min-height:92vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%,rgba(29,161,242,.12),transparent),
+    radial-gradient(ellipse 60% 50% at 80% 60%,rgba(225,48,108,.10),transparent),
+    radial-gradient(ellipse 70% 40% at 50% 80%,rgba(10,102,194,.08),transparent);
+  animation:heroPulse 8s ease-in-out infinite alternate;
+}
+@keyframes heroPulse{
+  0%{filter:hue-rotate(0deg) brightness(1)}
+  100%{filter:hue-rotate(25deg) brightness(1.15)}
+}
+.hero-grid{
+  position:absolute;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 70% 60% at 50% 50%,black,transparent);
+}
+.hero-noise{
+  position:absolute;inset:0;z-index:0;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero-content{position:relative;z-index:1;max-width:800px;padding:0 24px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 16px;
+  border-radius:100px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--border-subtle);
+  font-size:.8rem;font-weight:500;letter-spacing:.5px;
+  color:var(--text-secondary);
+  margin-bottom:32px;
+  backdrop-filter:blur(8px);
+}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:dotPulse 2s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.hero h1{
+  font-size:clamp(3rem,8vw,6rem);
+  font-weight:900;
+  line-height:.95;
+  letter-spacing:-3px;
+  margin-bottom:24px;
+}
+.hero h1 .gradient-text{
+  background:linear-gradient(135deg,#1da1f2 0%,#e1306c 40%,#f77737 70%,#0a66c2 100%);
+  background-size:200% 200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:gradientShift 6s ease infinite;
+}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+.hero-tagline{
+  font-size:clamp(1.1rem,2.5vw,1.4rem);
+  color:var(--text-secondary);
+  font-weight:300;
+  margin-bottom:48px;
+  line-height:1.5;
+}
+.hero-stats{
+  display:flex;gap:48px;justify-content:center;flex-wrap:wrap;
+}
+.hero-stat{text-align:center}
+.hero-stat-value{
+  font-family:'Space Mono',monospace;
+  font-size:1.6rem;font-weight:700;
+  color:var(--text-primary);
+}
+.hero-stat-label{font-size:.78rem;color:var(--text-dim);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+.scroll-indicator{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:var(--text-dim);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;
+}
+.scroll-arrow{
+  width:20px;height:20px;border-right:2px solid var(--text-dim);border-bottom:2px solid var(--text-dim);
+  transform:rotate(45deg);animation:scrollBounce 2s ease-in-out infinite;
+}
+@keyframes scrollBounce{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(6px)}}
+
+/* === MAIN CONTENT === */
+.main{max-width:1200px;margin:0 auto;padding:0 24px 120px}
+
+/* === TABS === */
+.tabs-wrapper{
+  position:sticky;top:0;z-index:100;
+  padding:20px 0;
+  background:linear-gradient(var(--bg-deep) 60%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.tabs{
+  display:flex;gap:8px;
+  padding:6px;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--border-subtle);
+  border-radius:14px;
+  max-width:520px;
+  margin:0 auto;
+}
+.tab-btn{
+  flex:1;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;
+  border:none;border-radius:10px;
+  background:transparent;
+  color:var(--text-secondary);
+  font-family:'Outfit',sans-serif;
+  font-size:.9rem;font-weight:600;
+  cursor:pointer;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.tab-btn:hover{color:var(--text-primary);background:rgba(255,255,255,.04)}
+.tab-btn.active[data-platform="x"]{background:var(--x-gradient);color:#fff;box-shadow:0 4px 20px var(--x-glow)}
+.tab-btn.active[data-platform="linkedin"]{background:var(--li-gradient);color:#fff;box-shadow:0 4px 20px var(--li-glow)}
+.tab-btn.active[data-platform="instagram"]{background:var(--ig-gradient);color:#fff;box-shadow:0 4px 20px var(--ig-glow)}
+.tab-btn svg{width:18px;height:18px;fill:currentColor}
+
+/* === SECTION HEADER === */
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  margin:40px 0 28px;
+}
+.section-title{font-size:1.4rem;font-weight:700;letter-spacing:-.5px}
+.section-meta{
+  font-family:'Space Mono',monospace;
+  font-size:.75rem;
+  color:var(--text-dim);
+  display:flex;align-items:center;gap:8px;
+}
+.section-meta .live-dot{
+  width:7px;height:7px;border-radius:50%;
+  animation:dotPulse 2s ease-in-out infinite;
+}
+.platform-x .live-dot{background:var(--x-primary)}
+.platform-linkedin .live-dot{background:var(--li-primary)}
+.platform-instagram .live-dot{background:var(--ig-primary)}
+
+/* === TREND GRID === */
+.trend-panel{display:none}
+.trend-panel.active{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.trend-grid{display:flex;flex-direction:column;gap:10px}
+
+/* === TREND CARD === */
+.trend-card{
+  display:grid;
+  grid-template-columns:56px 1fr auto;
+  align-items:center;
+  gap:20px;
+  padding:20px 24px;
+  background:var(--bg-card);
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-lg);
+  cursor:default;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  position:relative;
+  overflow:hidden;
+}
+.trend-card::before{
+  content:'';position:absolute;inset:0;
+  opacity:0;transition:opacity .3s;
+  pointer-events:none;
+  border-radius:inherit;
+}
+.platform-x .trend-card::before{background:linear-gradient(135deg,rgba(29,161,242,.04),transparent)}
+.platform-linkedin .trend-card::before{background:linear-gradient(135deg,rgba(10,102,194,.04),transparent)}
+.platform-instagram .trend-card::before{background:linear-gradient(135deg,rgba(225,48,108,.04),transparent)}
+
+.trend-card:hover{
+  background:var(--bg-card-hover);
+  border-color:rgba(255,255,255,.1);
+  transform:translateX(4px);
+}
+.trend-card:hover::before{opacity:1}
+
+/* Rank */
+.trend-rank{
+  font-family:'Space Mono',monospace;
+  font-size:1.6rem;
+  font-weight:700;
+  width:56px;height:56px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:var(--radius-md);
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--border-subtle);
+  flex-shrink:0;
+}
+.platform-x .trend-card:nth-child(-n+3) .trend-rank{color:var(--x-primary);border-color:rgba(29,161,242,.2);background:rgba(29,161,242,.06)}
+.platform-linkedin .trend-card:nth-child(-n+3) .trend-rank{color:var(--li-primary);border-color:rgba(10,102,194,.2);background:rgba(10,102,194,.06)}
+.platform-instagram .trend-card:nth-child(-n+3) .trend-rank{color:var(--ig-primary);border-color:rgba(225,48,108,.2);background:rgba(225,48,108,.06)}
+
+/* Card body */
+.trend-body{min-width:0}
+.trend-name{font-size:1.05rem;font-weight:600;letter-spacing:-.3px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trend-desc{font-size:.8rem;color:var(--text-secondary);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trend-tags{display:flex;gap:6px;flex-wrap:wrap}
+.trend-tag{
+  font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px;
+  padding:3px 10px;border-radius:100px;
+}
+.platform-x .trend-tag{background:rgba(29,161,242,.1);color:var(--x-primary)}
+.platform-linkedin .trend-tag{background:rgba(10,102,194,.1);color:var(--li-primary)}
+.platform-instagram .trend-tag{background:rgba(225,48,108,.1);color:var(--ig-primary)}
+
+/* Card metrics */
+.trend-metrics{
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+  min-width:120px;
+}
+.trend-engagement{
+  font-family:'Space Mono',monospace;
+  font-size:1rem;font-weight:700;
+  white-space:nowrap;
+}
+.trend-engagement-label{font-size:.68rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px}
+
+/* Sparkline */
+.sparkline-container{width:100px;height:28px;position:relative}
+.sparkline-container svg{width:100%;height:100%}
+.sparkline-fill{opacity:.15}
+.sparkline-line{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.platform-x .sparkline-line{stroke:var(--x-primary)}
+.platform-x .sparkline-fill{fill:var(--x-primary)}
+.platform-linkedin .sparkline-line{stroke:var(--li-primary)}
+.platform-linkedin .sparkline-fill{fill:var(--li-primary)}
+.platform-instagram .sparkline-line{stroke:var(--ig-primary)}
+.platform-instagram .sparkline-fill{fill:var(--ig-primary)}
+
+/* === FOOTER === */
+.footer{
+  text-align:center;
+  padding:60px 24px 40px;
+  color:var(--text-dim);
+  font-size:.78rem;
+  border-top:1px solid var(--border-subtle);
+  max-width:1200px;
+  margin:0 auto;
+}
+.footer a{color:var(--text-secondary);text-decoration:none}
+
+/* === RESPONSIVE === */
+@media(max-width:768px){
+  .hero-stats{gap:32px}
+  .tabs{max-width:100%}
+  .tab-btn{padding:10px 12px;font-size:.8rem;gap:6px}
+  .tab-btn svg{width:16px;height:16px}
+  .trend-card{
+    grid-template-columns:44px 1fr;
+    gap:14px;
+    padding:16px;
+  }
+  .trend-metrics{
+    grid-column:1/-1;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    min-width:100%;
+    padding-top:10px;
+    border-top:1px solid var(--border-subtle);
+  }
+  .trend-rank{width:44px;height:44px;font-size:1.2rem}
+  .section-header{margin:32px 0 20px}
+}
+@media(max-width:480px){
+  .hero h1{letter-spacing:-2px}
+  .hero-stats{flex-direction:column;gap:16px}
+}
+
+/* === ANIMATION DELAYS FOR CARDS === */
+.trend-card{opacity:0;animation:cardIn .5s ease forwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.trend-card:nth-child(1){animation-delay:.05s}
+.trend-card:nth-child(2){animation-delay:.1s}
+.trend-card:nth-child(3){animation-delay:.15s}
+.trend-card:nth-child(4){animation-delay:.2s}
+.trend-card:nth-child(5){animation-delay:.25s}
+.trend-card:nth-child(6){animation-delay:.3s}
+.trend-card:nth-child(7){animation-delay:.35s}
+.trend-card:nth-child(8){animation-delay:.4s}
+.trend-card:nth-child(9){animation-delay:.45s}
+.trend-card:nth-child(10){animation-delay:.5s}
+</style>
+</head>
+<body>
+
+<!-- ======= HERO ======= -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> Live Tracking</div>
+    <h1><span class="gradient-text">TrendPulse</span></h1>
+    <p class="hero-tagline">Real-time social pulse across platforms.<br>See what the world is talking about on X, LinkedIn & Instagram.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-value">30</div>
+        <div class="hero-stat-label">Topics Tracked</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">3</div>
+        <div class="hero-stat-label">Platforms</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">12.4M+</div>
+        <div class="hero-stat-label">Engagements</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ======= MAIN ======= -->
+<main class="main">
+
+  <!-- Tabs -->
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <button class="tab-btn active" data-platform="x" onclick="switchTab('x')">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X / Twitter
+      </button>
+      <button class="tab-btn" data-platform="linkedin" onclick="switchTab('linkedin')">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </button>
+      <button class="tab-btn" data-platform="instagram" onclick="switchTab('instagram')">
+        <svg viewBox="0 0 24 24"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 11-2.882 0 1.441 1.441 0 012.882 0z"/></svg>
+        Instagram
+      </button>
+    </div>
+  </div>
+
+  <!-- X / Twitter Panel -->
+  <div class="trend-panel platform-x active" id="panel-x">
+    <div class="section-header">
+      <h2 class="section-title">X / Twitter &mdash; Worldwide</h2>
+      <div class="section-meta"><span class="live-dot"></span> Updated Mar 23, 2026 &bull; 10 topics</div>
+    </div>
+    <div class="trend-grid" id="grid-x"></div>
+  </div>
+
+  <!-- LinkedIn Panel -->
+  <div class="trend-panel platform-linkedin" id="panel-linkedin">
+    <div class="section-header">
+      <h2 class="section-title">LinkedIn &mdash; Professional Trends</h2>
+      <div class="section-meta"><span class="live-dot"></span> Updated Mar 23, 2026 &bull; 10 topics</div>
+    </div>
+    <div class="trend-grid" id="grid-linkedin"></div>
+  </div>
+
+  <!-- Instagram Panel -->
+  <div class="trend-panel platform-instagram" id="panel-instagram">
+    <div class="section-header">
+      <h2 class="section-title">Instagram &mdash; Reels & Posts</h2>
+      <div class="section-meta"><span class="live-dot"></span> Updated Mar 23, 2026 &bull; 10 topics</div>
+    </div>
+    <div class="trend-grid" id="grid-instagram"></div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  TrendPulse &copy; 2026 &mdash; Data sourced from public trend aggregators. Not affiliated with X, LinkedIn, or Instagram.
+</footer>
+
+<script>
+// ===== DATA =====
+const data = {
+  x: [
+    { name: "#AlwaysTogetherHEESEUNG", tag: "K-Pop", desc: "Fans rally global support for ENHYPEN member", engagement: 285000, unit: "posts" },
+    { name: "March Madness", tag: "Sports", desc: "NCAA tournament upsets dominate the conversation", engagement: 523000, unit: "posts" },
+    { name: "Nintendo Direct", tag: "Gaming", desc: "New Switch 2 titles announced at spring showcase", engagement: 312000, unit: "posts" },
+    { name: "#SundayVibes", tag: "Lifestyle", desc: "Weekend energy and self-care routines trending", engagement: 201000, unit: "posts" },
+    { name: "#DMDWORLDINTOKYO", tag: "Music", desc: "Global music event kicks off in Tokyo", engagement: 198000, unit: "posts" },
+    { name: "DMD IN JAPAN 2026", tag: "Events", desc: "Live performances draw massive online engagement", engagement: 156000, unit: "posts" },
+    { name: "#PakistanAgentGauravGogoi", tag: "Politics", desc: "Political controversy sparks heated debate", engagement: 142000, unit: "posts" },
+    { name: "AI Agents", tag: "Technology", desc: "Autonomous AI systems reshape enterprise workflows", engagement: 95000, unit: "posts" },
+    { name: "Spring Equinox", tag: "Culture", desc: "Celebrations and traditions mark the new season", engagement: 89000, unit: "posts" },
+    { name: "Climate Summit 2026", tag: "Environment", desc: "Global leaders convene for climate policy talks", engagement: 78000, unit: "posts" }
+  ],
+  linkedin: [
+    { name: "AI in Hiring & Recruitment", tag: "HR Tech", desc: "HR leaders debate AI resume screening practices", engagement: 45000, unit: "engagements" },
+    { name: "Remote Work Policy Updates", tag: "Workplace", desc: "Major companies adjusting hybrid policies for 2026", engagement: 38000, unit: "engagements" },
+    { name: "Sustainable Business Practices", tag: "ESG", desc: "ESG reporting frameworks continue to evolve", engagement: 31000, unit: "engagements" },
+    { name: "Career Pivots in Tech", tag: "Careers", desc: "Engineers moving to AI/ML roles at record rates", engagement: 28000, unit: "engagements" },
+    { name: "Leadership in Crisis", tag: "Leadership", desc: "C-suite strategies for economic uncertainty", engagement: 24000, unit: "engagements" },
+    { name: "Personal Branding on LinkedIn", tag: "Marketing", desc: "Content creator strategies for professionals", engagement: 22000, unit: "engagements" },
+    { name: "Startup Funding Q1 2026", tag: "VC & Funding", desc: "VC trends and seed round analysis this quarter", engagement: 19000, unit: "engagements" },
+    { name: "Skills-Based Hiring", tag: "HR Tech", desc: "Degrees vs certifications debate intensifies", engagement: 17000, unit: "engagements" },
+    { name: "Mental Health at Work", tag: "Wellness", desc: "Corporate wellness program ROI under scrutiny", engagement: 15000, unit: "engagements" },
+    { name: "Green Energy Jobs", tag: "Energy", desc: "Renewable sector employment growth accelerates", engagement: 13000, unit: "engagements" }
+  ],
+  instagram: [
+    { name: "Consistency Trend", tag: "Viral Reel", desc: "Daily habit stacking filmed in satisfying formats", engagement: 2100000, unit: "reels" },
+    { name: "My Nervous System", tag: "Comedy", desc: "Relatable humor about anxiety and overstimulation", engagement: 1800000, unit: "reels" },
+    { name: "POV: I Fell But Saved My Matcha", tag: "Comedy", desc: "Slapstick comedy meets matcha-obsessed culture", engagement: 1500000, unit: "reels" },
+    { name: "Rapid Outfit Check", tag: "Fashion", desc: "Quick-cut fashion reveals with trending audio", engagement: 1300000, unit: "reels" },
+    { name: "Congratulations Everyone", tag: "Meme", desc: "Ironic celebration format goes massively viral", engagement: 1100000, unit: "reels" },
+    { name: "Cherry Blossom Season", tag: "Travel", desc: "Sakura content floods feeds from Japan and beyond", engagement: 980000, unit: "posts" },
+    { name: "Spring Cleaning Aesthetic", tag: "Lifestyle", desc: "Satisfying organization and decluttering content", engagement: 870000, unit: "posts" },
+    { name: "Coquette Bow Trend", tag: "Fashion", desc: "Bow accessories and ribbon details take over fits", engagement: 760000, unit: "reels" },
+    { name: "BookTok Crossover", tag: "Culture", desc: "TikTok reading community spills into Instagram", engagement: 650000, unit: "posts" },
+    { name: "Sunset Golden Hour", tag: "Photography", desc: "Golden hour photography challenge sweeps the app", engagement: 540000, unit: "posts" }
+  ]
+};
+
+// Sort each platform by engagement descending
+Object.values(data).forEach(arr => arr.sort((a, b) => b.engagement - a.engagement));
+
+// ===== HELPERS =====
+function formatNumber(n) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
+  if (n >= 1000) return (n / 1000).toFixed(0) + "K";
+  return n.toString();
+}
+
+function generateSparkline(seed, platform) {
+  // Generate pseudo-random sparkline points based on seed
+  const points = [];
+  let val = 40 + (seed * 7) % 30;
+  for (let i = 0; i < 12; i++) {
+    val += Math.sin(seed * i * 0.7) * 12 + Math.cos(i * 1.3) * 8;
+    val = Math.max(5, Math.min(95, val));
+    points.push(val);
+  }
+  // Normalize to 0-28 height
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const range = max - min || 1;
+  const normalized = points.map(p => 28 - ((p - min) / range) * 24);
+
+  const width = 100;
+  const step = width / (points.length - 1);
+
+  let linePath = `M0,${normalized[0]}`;
+  let fillPath = `M0,28 L0,${normalized[0]}`;
+  for (let i = 1; i < normalized.length; i++) {
+    linePath += ` L${i * step},${normalized[i]}`;
+    fillPath += ` L${i * step},${normalized[i]}`;
+  }
+  fillPath += ` L${(normalized.length - 1) * step},28 Z`;
+
+  return `<svg viewBox="0 0 100 28" preserveAspectRatio="none">
+    <path d="${fillPath}" class="sparkline-fill"/>
+    <path d="${linePath}" class="sparkline-line"/>
+  </svg>`;
+}
+
+function renderCards(platform) {
+  const grid = document.getElementById(`grid-${platform}`);
+  grid.innerHTML = data[platform].map((item, i) => `
+    <div class="trend-card" style="animation-delay:${(i * 0.05) + 0.05}s">
+      <div class="trend-rank">${String(i + 1).padStart(2, '0')}</div>
+      <div class="trend-body">
+        <div class="trend-name">${item.name}</div>
+        <div class="trend-desc">${item.desc}</div>
+        <div class="trend-tags"><span class="trend-tag">${item.tag}</span></div>
+      </div>
+      <div class="trend-metrics">
+        <div class="trend-engagement">${formatNumber(item.engagement)}</div>
+        <div class="trend-engagement-label">${item.unit}</div>
+        <div class="sparkline-container">${generateSparkline(i + (platform === 'linkedin' ? 20 : platform === 'instagram' ? 40 : 0), platform)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(platform) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`.tab-btn[data-platform="${platform}"]`).classList.add('active');
+
+  document.querySelectorAll('.trend-panel').forEach(panel => panel.classList.remove('active'));
+  document.getElementById(`panel-${platform}`).classList.add('active');
+
+  // Re-trigger card animations
+  const cards = document.querySelectorAll(`#panel-${platform} .trend-card`);
+  cards.forEach(card => {
+    card.style.animation = 'none';
+    card.offsetHeight; // reflow
+    card.style.animation = '';
+  });
+}
+
+// ===== INIT =====
+renderCards('x');
+renderCards('linkedin');
+renderCards('instagram');
+</script>
+</body>
+</html>
